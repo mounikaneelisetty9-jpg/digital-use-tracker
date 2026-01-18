@@ -9,13 +9,12 @@ This project examines and displays individual digital activity over time. This 
 - **User Behavior Clusters:** PCA scatter plot clustering days into behavioral types (e.g., Work Heavy, Leisure Heavy, Balanced).
 - **Output:** `daily_behavior_clusters.csv` summarizing daily behavior clusters.
 
-## Tech Stack
-
-- Python
-- Pandas, NumPy for data analysis  
-- Matplotlib & Seaborn for visualizations  
-- scikit-learn for clustering  
-- SQL  
+## Tech & Skills
+- Python (Pandas, NumPy)  
+- Data visualization (Matplotlib, Seaborn)  
+- Clustering & PCA (scikit-learn)  
+- SQL for querying datasets  
+- Data analysis, dashboarding, and actionable insights
 
 ### Clone the repository
 
