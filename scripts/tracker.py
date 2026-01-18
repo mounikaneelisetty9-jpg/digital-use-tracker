@@ -7,9 +7,6 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 
-# -----------------------------
-# Load data
-# -----------------------------
 def load_data(file_path):
     if file_path.endswith(".csv"):
         return pd.read_csv(file_path)
@@ -26,35 +23,23 @@ def load_all_data(data_dir="data/raw"):
 df = load_all_data()
 print(f"Loaded {len(df)} rows")
 
-# -----------------------------
-# Clean columns
-# -----------------------------
 df.columns = [c.lower().strip() for c in df.columns]
 
-# Fix common typo
 if "aapp_name" in df.columns:
     df.rename(columns={"aapp_name": "app_name"}, inplace=True)
 
 print("Columns:", df.columns.tolist())
 
-# -----------------------------
-# Parse timestamps
-# -----------------------------
+
 df["start_time"] = pd.to_datetime(df["start_time"], errors="coerce")
 df["end_time"] = pd.to_datetime(df["end_time"], errors="coerce")
 
 df = df.dropna(subset=["app_name", "start_time", "end_time"])
 
-# -----------------------------
-# Feature engineering
-# -----------------------------
 df["duration_min"] = (df["end_time"] - df["start_time"]).dt.total_seconds() / 60
 df["date"] = df["start_time"].dt.date
 df["hour"] = df["start_time"].dt.hour
 
-# -----------------------------
-# App → category mapping
-# -----------------------------
 app_category_map = {
     "youtube": "Leisure",
     "tiktok": "Leisure",
@@ -71,9 +56,6 @@ df["category"] = (
     .fillna("Other")
 )
 
-# -----------------------------
-# Aggregations
-# -----------------------------
 daily_screen_time = (
     df.groupby("date")["duration_min"]
     .sum()
@@ -92,14 +74,8 @@ hourly_activity = (
     .reset_index()
 )
 
-# -----------------------------
-# Plot settings
-# -----------------------------
 sns.set(style="whitegrid")
 
-# -----------------------------
-# Plot 1: Daily screen time + trend
-# -----------------------------
 plt.figure(figsize=(10, 5))
 
 sns.lineplot(
@@ -110,7 +86,6 @@ sns.lineplot(
     label="Daily Total"
 )
 
-# Trend line
 x = np.arange(len(daily_screen_time))
 y = daily_screen_time["duration_min"].values
 trend = np.poly1d(np.polyfit(x, y, 1))
@@ -130,9 +105,6 @@ plt.legend()
 plt.tight_layout()
 plt.show()
 
-# -----------------------------
-# Plot 2: Category usage
-# -----------------------------
 plt.figure(figsize=(8, 5))
 sns.barplot(data=category_usage, x="category", y="duration_min")
 plt.title("Screen Time by App Category")
@@ -140,9 +112,6 @@ plt.ylabel("Total Minutes")
 plt.tight_layout()
 plt.show()
 
-# -----------------------------
-# Plot 3: Hourly activity
-# -----------------------------
 plt.figure(figsize=(8, 5))
 sns.barplot(data=hourly_activity, x="hour", y="duration_min")
 plt.title("Activity by Hour of Day")
@@ -151,9 +120,7 @@ plt.ylabel("Total Minutes")
 plt.tight_layout()
 plt.show()
 
-# -----------------------------
-# Clustering (daily behavior)
-# -----------------------------
+
 daily_category_usage = (
     df.groupby(["date", "category"])["duration_min"]
     .sum()
@@ -179,9 +146,6 @@ daily_category_usage["behavior"] = daily_category_usage["cluster"].map(cluster_l
 print("\nDaily behavior labels:")
 print(daily_category_usage[["behavior"]])
 
-# -----------------------------
-# PCA visualization
-# -----------------------------
 pca = PCA(n_components=2)
 X_pca = pca.fit_transform(X_scaled)
 
@@ -198,8 +162,5 @@ plt.ylabel("PCA 2")
 plt.tight_layout()
 plt.show()
 
-# -----------------------------
-# Save results
-# -----------------------------
 daily_category_usage.to_csv("daily_behavior_clusters.csv")
 print("\nSaved: daily_behavior_clusters.csv")
